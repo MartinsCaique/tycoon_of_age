@@ -1,0 +1,423 @@
+olha eu estou fazendo um jogo, ele é um jogo tycoon de capitalismo entre as eras, agr que eu termenei a pré história, vamos ter que fazer do egito, eu vou recisar de todos arquivos que tem na estrutura, mas as mecânica principais do jo já está pronta é so puxar aqui por enquanto, vai ser só copiar os códigos da pré história e colocar para as outras eras, mas por enquanto só para o egito, daí eu vou mandar para vc os códigos da pré história, para vc usar como base para a do egito, alguns items diferente da pré historia vai ser a moeda principal vai ser trigo, e a ouro vai como se fosse o pernil, os items da loja vai ser o primeiro vai ser sal, o 2- camelo, 3-mumia, 4-piramide, 5-cleopatra, 6- Anubis. Daí os eventos aleátorios eu vou deixar para você pensar, daí eu tbm quero que vc estruture o items.py e o background.py de acordo com tudo, nas duas eras pq não tem nada feito dessa duas eras
+
+
+estrutura:
+CAPITALISMTYCOON/
+│
+├── main.py                    # Ponto de entrada principal
+├── requirements.txt           # Dependências do projeto
+├── README.md                  # Documentação do projeto
+│
+├── core/                      # Núcleo do jogo
+│   ├── __init__.py
+│   ├── game_engine.py         # Motor principal do jogo
+│   ├── game_state.py          # Estados globais do jogo
+│   ├── event_system.py        # Sistema de eventos
+│   └── save_system.py         # Sistema de save/load
+│
+├── eras/                      # Sistema de eras
+│   ├── __init__.py
+│   ├── base_era.py           # Classe base para todas as eras
+│   ├── prehistoric/          # Era pré-histórica
+│   │   ├── __init__.py
+│   │   ├── era_config.py     # Configurações específicas
+│   │   ├── items.py          # Itens da era
+│   │   ├── events.py         # Eventos específicos
+│   │   └── background.py     # Elementos visuais
+│   ├── egypt/                # Era do Egito
+│   │   ├── __init__.py
+│   │   ├── era_config.py
+│   │   ├── items.py
+│   │   ├── events.py
+│   │   └── background.py
+│   ├── rome/                 # Era romana
+│   │   └── ...
+│   ├── modern/               # Era moderna
+│   │   └── ...
+│   ├── contemporary/         # Era contemporânea
+│   │   └── ...
+│   └── alien/                # Era alienígena
+│       └── ...
+│
+├── ui/                       # Interface do usuário
+│   ├── __init__.py
+│   ├── base_screen.py        # Classe base para telas
+│   ├── screens/              # Telas específicas
+│   │   ├── __init__.py
+│   │   ├── intro_screen.py
+│   │   ├── game_screen.py
+│   │   ├── shop_screen.py
+│   │   ├── roulette_screen.py
+│   │   └── ending_screen.py
+│   ├── components/           # Componentes reutilizáveis
+│   │   ├── __init__.py
+│   │   ├── button.py
+│   │   ├── floating_text.py
+│   │   ├── progress_bar.py
+│   │   └── resource_display.py
+│   └── ui_manager.py         # Gerenciador de UI
+│
+├── systems/                  # Sistemas do jogo
+│   ├── __init__.py
+│   ├── shop_system.py        # Sistema de compras
+│   ├── production_system.py  # Sistema de produção
+│   ├── roulette_system.py    # Sistema da roleta
+│   ├── achievement_system.py # Sistema de conquistas
+│   └── effect_system.py      # Efeitos visuais
+│
+├── utils/                    # Utilitários
+│   ├── __init__.py
+│   ├── constants.py          # Constantes globais
+│   ├── helpers.py            # Funções auxiliares
+│   ├── math_utils.py         # Utilitários matemáticos
+│   └── image_loader.py       # Carregamento de imagens
+│
+├── assets/                   # Recursos do jogo
+│   ├── images/
+│   │   ├── prehistoric/
+│   │   ├── egypt/
+│   │   ├── rome/
+│   │   ├── modern/
+│   │   ├── contemporary/
+│   │   ├── alien/
+│   │   └── ui/               # Imagens da interface
+│   ├── audio/
+│   │   ├── music/
+│   │   ├── sfx/
+│   │   └── ambient/
+│   └── fonts/
+│
+└── tests/                    # Testes automatizados
+    ├── __init__.py
+    ├── test_game_engine.py
+    ├── test_eras.py
+    └── test_systems.py
+
+códigos:
+main.py:
+import pygame
+import sys
+from core.game_engine import GameEngine
+from utils.constants import SCREEN_WIDTH, SCREEN_HEIGHT
+
+def main():
+    pygame.init()
+    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    pygame.display.set_caption("Capitalism Tycoon - Era do Osso")
+    
+    game_engine = GameEngine(screen)
+    game_engine.run()
+    
+    pygame.quit()
+    sys.exit()
+
+if __name__ == "__main__":
+    main()
+
+base_era.py:
+from abc import ABC, abstractmethod
+
+class BaseEra(ABC):
+    def __init__(self, name, era_number):
+        self.name = name
+        self.era_number = era_number
+        self.currency_names = {"primary": "Ossos", "secondary": "Pernis"}
+        self.next_era_cost = 50000
+        
+    @abstractmethod
+    def get_shop_items(self):
+        """Retorna os itens da loja para esta era"""
+        pass
+    
+    @abstractmethod
+    def get_random_events(self):
+        """Retorna os eventos aleatórios desta era"""
+        pass
+    
+    @abstractmethod
+    def get_image_paths(self):
+        """Retorna os caminhos das imagens desta era"""
+        pass
+    
+    def get_roulette_segments(self):
+        """Retorna segmentos da roleta (padrão para todas as eras)"""
+        return [
+            {
+                "name": "Chuva de Recursos",
+                "short_name": "Recursos+",
+                "description": f"Ganhou 50% mais {self.currency_names['primary']}!",
+                "good": True
+            },
+            # ... outros segmentos padrão
+        ]
+
+códigos pré história:
+era_config.py:
+from eras.base_era import BaseEra
+
+class PrehistoricEra(BaseEra):
+    def __init__(self):
+        super().__init__("Pré-História", 1)
+        
+        # Inicializa itens da loja como propriedade da instância
+        self._shop_items = {
+            "pedra_lascada": {
+                "name": "Pedra Lascada",
+                "base_price_bones": 15,
+                "base_price_pernil": 0,
+                "current_price_bones": 15,
+                "current_price_pernil": 0,
+                "owned": 0,
+                "max_owned": 15,
+                "bones_per_second": 0.3,
+                "description": "Ferramenta primitiva básica\n+0.3 ossos/seg",
+                "image_key": "pedra_lascada",
+                "unlocked": True,
+                "background_element": "rocks"
+            },
+            "vara_pesca": {
+                "name": "Vara de Pesca", 
+                "base_price_bones": 45,
+                "base_price_pernil": 0,
+                "current_price_bones": 45,
+                "current_price_pernil": 0,
+                "owned": 0,
+                "max_owned": 12,
+                "bones_per_second": 0.8,
+                "description": "Pesca peixes no rio\n+0.8 ossos/seg",
+                "image_key": "vara_pesca",
+                "unlocked": False,
+                "unlock_requirement": 50,  # Precisa ter acumulado 50 ossos
+                "background_element": "fishing_spots"
+            },
+            "machado": {
+                "name": "Machado de Pedra",
+                "base_price_bones": 120,
+                "base_price_pernil": 0,
+                "current_price_bones": 120,
+                "current_price_pernil": 0,
+                "owned": 0,
+                "max_owned": 10,
+                "bones_per_second": 2.0,
+                "description": "Corta madeira valiosa\n+2.0 ossos/seg",
+                "image_key": "machado",
+                "unlocked": False,
+                "unlock_requirement": 150,  # Precisa ter acumulado 150 ossos
+                "background_element": "cut_trees"
+            },
+            "trabalhador": {
+                "name": "Trabalhador Tribal",
+                "base_price_bones": 350,
+                "base_price_pernil": 0,
+                "current_price_bones": 350,
+                "current_price_pernil": 0,
+                "owned": 0,
+                "max_owned": 8,
+                "bones_per_second": 5.0,
+                "description": "Caçador experiente\n+5.0 ossos/seg",
+                "image_key": "trabalhador",
+                "unlocked": False,
+                "unlock_requirement": 300,  # Precisa ter acumulado 300 ossos
+                "background_element": "workers"
+            },
+            "caverna": {
+                "name": "Caverna Segura",
+                "base_price_bones": 1000,
+                "base_price_pernil": 1,
+                "current_price_bones": 1000,
+                "current_price_pernil": 1,
+                "owned": 0,
+                "max_owned": 4,
+                "bones_per_second": 15.0,
+                "description": "Abrigo que atrai recursos\n+15.0 ossos/seg",
+                "image_key": "caverna",
+                "unlocked": False,
+                "unlock_requirement": 800,  # Precisa ter acumulado 800 ossos
+                "background_element": "caves"
+            },
+            "diplodoco": {
+                "name": "Dinossauro Diplodoco",
+                "base_price_bones": 3500,
+                "base_price_pernil": 3,
+                "current_price_bones": 3500,
+                "current_price_pernil": 3,
+                "owned": 0,
+                "max_owned": 2,
+                "bones_per_second": 40.0,
+                "description": "Gigante herbívoro domesticado\n+40.0 ossos/seg",
+                "image_key": "diplodoco",
+                "unlocked": False,
+                "unlock_requirement": 2000,  # Precisa ter acumulado 2000 ossos
+                "background_element": "diplodocos"
+            },
+            "t_rex": {
+                "name": "T-Rex Domesticado",
+                "base_price_bones": 7500,
+                "base_price_pernil": 5,
+                "current_price_bones": 7500,
+                "current_price_pernil": 5,
+                "owned": 0,
+                "max_owned": 1,
+                "bones_per_second": 80.0,
+                "description": "O REI dos dinossauros!\n+80.0 ossos/seg",
+                "image_key": "t_rex",
+                "unlocked": False,
+                "unlock_requirement": 5000,  # Precisa ter acumulado 5000 ossos
+                "background_element": "t_rex"
+            }
+        }
+        
+    def get_shop_items(self):
+        return self._shop_items
+    
+    def get_random_events(self):
+        return [
+            {
+                "name": "Incêndio na Floresta",
+                "description": "Um incêndio destruiu parte dos seus equipamentos!",
+                "severity": "medium"
+            },
+            {
+                "name": "Tempestade Violenta", 
+                "description": "Uma tempestade danificou suas armadilhas e tendas!",
+                "severity": "medium"
+            },
+            # ... outros eventos
+        ]
+    
+    def get_image_paths(self):
+        return {
+            "background": "./assets/images/prehistoric/background.png",
+            "bone": "./assets/images/prehistoric/osso.png",
+            "pernil": "./assets/images/prehistoric/pernil.png",
+            "items": {
+                "pedra_lascada": "./assets/images/prehistoric/pedra.png",
+                "vara_pesca": "./assets/images/prehistoric/vara_pesca.png",
+                "machado": "./assets/images/prehistoric/machado.png",
+                "trabalhador": "./assets/images/prehistoric/cave_man.png",
+                "caverna": "./assets/images/prehistoric/caverna.png",
+                "diplodoco": "./assets/images/prehistoric/diplodoco.png",
+                "t_rex": "./assets/images/prehistoric/t_rex.png"
+            }
+        }
+
+events.py:
+import random
+
+class PrehistoricEvents:
+    def __init__(self, game_state, event_system):
+        self.game_state = game_state
+        self.event_system = event_system
+        
+    def get_random_events(self):
+        """Retorna lista de eventos aleatórios da era pré-histórica"""
+        return [
+            {
+                "id": "mammoth_hunt",
+                "name": "Caça ao Mamute",
+                "description": "Sua tribo encontrou um mamute! +50 ossos",
+                "type": "positive",
+                "effect": {"bones": 50},
+                "probability": 0.15
+            },
+            {
+                "id": "cave_bear",
+                "name": "Urso da Caverna",
+                "description": "Um urso destruiu parte dos seus equipamentos! -20 ossos",
+                "type": "negative", 
+                "effect": {"bones": -20},
+                "probability": 0.1
+            },
+            {
+                "id": "fire_discovery",
+                "name": "Descoberta do Fogo",
+                "description": "Sua tribo dominou o fogo! Produção +10% por 30 segundos",
+                "type": "boost",
+                "effect": {"production_boost": 0.1, "duration": 30},
+                "probability": 0.08
+            },
+            {
+                "id": "storm",
+                "name": "Tempestade Violenta",
+                "description": "Uma tempestade danificou suas ferramentas! -15% produção por 20 segundos",
+                "type": "debuff",
+                "effect": {"production_debuff": 0.15, "duration": 20},
+                "probability": 0.12
+            },
+            {
+                "id": "pernil_gift",
+                "name": "Caça Abundante",
+                "description": "Grande caçada! +2 pernis",
+                "type": "positive",
+                "effect": {"pernil": 2},
+                "probability": 0.05
+            },
+            {
+                "id": "tool_break",
+                "name": "Ferramenta Quebrada",
+                "description": "Uma de suas ferramentas quebrou! -10 ossos",
+                "type": "negative",
+                "effect": {"bones": -10},
+                "probability": 0.15
+            },
+            {
+                "id": "tribe_growth",
+                "name": "Crescimento da Tribo",
+                "description": "Novos membros se juntaram à tribo! +30 ossos",
+                "type": "positive",
+                "effect": {"bones": 30},
+                "probability": 0.1
+            },
+            {
+                "id": "ancient_bones",
+                "name": "Ossos Ancestrais",
+                "description": "Você encontrou ossos de criaturas antigas! +100 ossos",
+                "type": "rare_positive",
+                "effect": {"bones": 100},
+                "probability": 0.03
+            }
+        ]
+    
+    def trigger_random_event(self):
+        """Dispara um evento aleatório baseado nas probabilidades"""
+        events = self.get_random_events()
+        
+        for event in events:
+            if random.random() < event["probability"]:
+                self.apply_event(event)
+                return event
+        return None
+    
+    def apply_event(self, event):
+        """Aplica os efeitos de um evento"""
+        effect = event["effect"]
+        
+        # Aplicar efeitos de recursos
+        if "bones" in effect:
+            bones_to_add = effect["bones"]
+            if bones_to_add > 0:
+                self.game_state.add_bones(bones_to_add)
+            else:
+                # Para valores negativos, subtrair diretamente dos ossos atuais
+                self.game_state.bones = max(0, self.game_state.bones + bones_to_add)
+        
+        if "pernil" in effect:
+            self.game_state.pernil = max(0, self.game_state.pernil + effect["pernil"])
+        
+        # Aplicar boost de produção
+        if "production_boost" in effect:
+            boost = effect["production_boost"]
+            duration = effect.get("duration", 30)
+            self.game_state.apply_production_boost(boost, duration)
+        
+        # Aplicar debuff de produção
+        if "production_debuff" in effect:
+            debuff = effect["production_debuff"]
+            duration = effect.get("duration", 20)
+            self.game_state.apply_production_debuff(debuff, duration)
+        
+        # Publicar evento para interface
+        self.event_system.publish("random_event_triggered", {
+            "event": event,
+            "message": event["description"]
+        })
