@@ -12,7 +12,8 @@ class ResourceDisplay:
         if hasattr(game_state, 'bone_image'):
             bone_icon = pygame.transform.scale(game_state.bone_image, (24, 24))
             screen.blit(bone_icon, (10, 10))
-            bones_text = FONT_MEDIUM.render(f"{format_number(game_state.bones)}", True, DARK_GRAY)
+            bones_text = FONT_MEDIUM.render(f"{format_number(game_state.get_resource('ossos'))}", True, DARK_GRAY)
+
             screen.blit(bones_text, (40, 10))
         else:
             bones_text = FONT_MEDIUM.render(f"Ossos: {format_number(game_state.bones)}", True, DARK_GRAY)

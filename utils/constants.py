@@ -52,7 +52,7 @@ FLOATING_ICON_SETTINGS = {
         "size": (40, 40),
         "speed": -100,
         "duration": 2.0,
-        "fade_start": 0.6
+        "fade_start": 0.6   
     }
 }
 
@@ -70,5 +70,11 @@ AUDIO_PATHS = {
         "click": "./assets/audio/prehistoric/getBone.mp3",
         "purchase": "./assets/audio/prehistoric/pushButton.mp3",
         "pernil_gift": "./assets/audio/prehistoric/getGift_pre.mp3"
-    }
+    },
+    "egypt": {
+        "background": "./assets/audio/prehistoric/backgroundSoundGameEgypt.mp3",
+        "click": "./assets/audio/prehistoric/getBone.mp3",
+        "purchase": "./assets/audio/prehistoric/pushButton.mp3",
+        "pernil_gift": "./assets/audio/prehistoric/getGift_pre.mp3"
+    },
 }

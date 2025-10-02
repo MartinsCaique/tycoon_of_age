@@ -3,8 +3,10 @@ from eras.base_era import BaseEra
 class PrehistoricEra(BaseEra):
     def __init__(self):
         super().__init__("Pré-História", 1)
-        
-        # Inicializa itens da loja como propriedade da instância
+        self.currency_names = {"primary": "ossos", "secondary": "pernil"}
+        self.next_era_cost = 10  # Ossos necessários para avançar
+
+        # --- Itens da loja ---
         self._shop_items = {
             "pedra_lascada": {
                 "name": "Pedra Lascada",
@@ -21,7 +23,7 @@ class PrehistoricEra(BaseEra):
                 "background_element": "rocks"
             },
             "vara_pesca": {
-                "name": "Vara de Pesca", 
+                "name": "Vara de Pesca",
                 "base_price_bones": 45,
                 "base_price_pernil": 0,
                 "current_price_bones": 45,
@@ -32,7 +34,7 @@ class PrehistoricEra(BaseEra):
                 "description": "Pesca peixes no rio\n+0.8 ossos/seg",
                 "image_key": "vara_pesca",
                 "unlocked": False,
-                "unlock_requirement": 50,  # Precisa ter acumulado 50 ossos
+                "unlock_requirement": 50,
                 "background_element": "fishing_spots"
             },
             "machado": {
@@ -47,7 +49,7 @@ class PrehistoricEra(BaseEra):
                 "description": "Corta madeira valiosa\n+2.0 ossos/seg",
                 "image_key": "machado",
                 "unlocked": False,
-                "unlock_requirement": 150,  # Precisa ter acumulado 150 ossos
+                "unlock_requirement": 150,
                 "background_element": "cut_trees"
             },
             "trabalhador": {
@@ -62,7 +64,7 @@ class PrehistoricEra(BaseEra):
                 "description": "Caçador experiente\n+5.0 ossos/seg",
                 "image_key": "trabalhador",
                 "unlocked": False,
-                "unlock_requirement": 300,  # Precisa ter acumulado 300 ossos
+                "unlock_requirement": 300,
                 "background_element": "workers"
             },
             "caverna": {
@@ -77,7 +79,7 @@ class PrehistoricEra(BaseEra):
                 "description": "Abrigo que atrai recursos\n+15.0 ossos/seg",
                 "image_key": "caverna",
                 "unlocked": False,
-                "unlock_requirement": 800,  # Precisa ter acumulado 800 ossos
+                "unlock_requirement": 800,
                 "background_element": "caves"
             },
             "diplodoco": {
@@ -92,7 +94,7 @@ class PrehistoricEra(BaseEra):
                 "description": "Gigante herbívoro domesticado\n+40.0 ossos/seg",
                 "image_key": "diplodoco",
                 "unlocked": False,
-                "unlock_requirement": 2000,  # Precisa ter acumulado 2000 ossos
+                "unlock_requirement": 2000,
                 "background_element": "diplodocos"
             },
             "t_rex": {
@@ -107,14 +109,15 @@ class PrehistoricEra(BaseEra):
                 "description": "O REI dos dinossauros!\n+80.0 ossos/seg",
                 "image_key": "t_rex",
                 "unlocked": False,
-                "unlock_requirement": 5000,  # Precisa ter acumulado 5000 ossos
+                "unlock_requirement": 5000,
                 "background_element": "t_rex"
             }
         }
-        
+
+    # ==== Métodos obrigatórios do BaseEra ====
     def get_shop_items(self):
         return self._shop_items
-    
+
     def get_random_events(self):
         return [
             {
@@ -123,13 +126,12 @@ class PrehistoricEra(BaseEra):
                 "severity": "medium"
             },
             {
-                "name": "Tempestade Violenta", 
+                "name": "Tempestade Violenta",
                 "description": "Uma tempestade danificou suas armadilhas e tendas!",
                 "severity": "medium"
             },
-            # ... outros eventos
         ]
-    
+
     def get_image_paths(self):
         return {
             "background": "./assets/images/prehistoric/background.png",
@@ -145,3 +147,8 @@ class PrehistoricEra(BaseEra):
                 "t_rex": "./assets/images/prehistoric/t_rex.png"
             }
         }
+
+    # ==== Avanço de era ====
+    def can_advance_to_next_era(self, game_state):
+        primary = self.currency_names.get("primary", "").lower()
+        return game_state.resources.get(primary, 0) >= self.next_era_cost

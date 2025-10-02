@@ -1,3 +1,5 @@
+# SEU CÓDIGO MODIFICADO PARA INCLUIR O DEBUGGER:
+
 import pygame
 from core.game_state import GameState
 from core.event_system import EventSystem
@@ -8,6 +10,7 @@ from systems.roulette_system import RouletteSystem
 from systems.event_system import RandomEventSystem
 from systems.audio_system import AudioSystem
 from utils.constants import FPS
+# ADICIONAR ESTA LINHA:
 
 class GameEngine:
     def __init__(self, screen):
@@ -26,6 +29,8 @@ class GameEngine:
         self.roulette_system = RouletteSystem(self.game_state)
         self.random_event_system = RandomEventSystem(self.game_state, self.event_system)
         
+        # ADICIONAR ESTA LINHA:
+        
         # Inicia música de fundo da era atual
         self.audio_system.play_background_music("prehistoric")
         
@@ -40,6 +45,8 @@ class GameEngine:
         
         # Inicializa UI Manager
         self.ui_manager = UIManager(screen, self.game_state, self.systems)
+
+        self.game_state.ui_manager = self.ui_manager
         
     def run(self):
         while self.running:
@@ -62,6 +69,9 @@ class GameEngine:
             if event.type == pygame.QUIT:
                 self.running = False
             else:
+                # ADICIONAR ESTA LINHA antes de repassar para UI:
+               
+                
                 # Repassa eventos para UI Manager
                 self.ui_manager.handle_event(event)
     
@@ -81,3 +91,5 @@ class GameEngine:
         
         # Renderiza através do UI Manager
         self.ui_manager.draw()
+        
+        # ADICIONAR ESTAS LINHAS NO FINAL:
